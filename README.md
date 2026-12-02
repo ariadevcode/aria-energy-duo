@@ -1,0 +1,131 @@
+# Aria Energy Duo
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+  <img src="assets/banner-light.png" alt="Aria Energy Duo, one miner for NEB and Pearl" width="100%">
+</picture>
+
+**One miner for NEB and Pearl on the same NVIDIA cards. RTX 30, 40 and 50 series, Linux and HiveOS.**
+
+[AriaPool NEB](https://pool.ariabrain.com/neb.html) | [AriaPool Pearl](https://pool.ariabrain.com/prl.html) | [Discord](https://discord.gg/7M966hHqfQ) | Linux x86-64 and HiveOS | binaries only
+
+NEB alternates two kinds of blocks, TESS and Kepler. Aria Energy Duo mines NEB during the TESS blocks and Pearl (PRL)
+during the Kepler blocks: one program, both pools connected all the time, and the card goes from one side to the
+other by itself. It is developed by the AriaPool team. This repository publishes the Linux and HiveOS builds.
+
+## Table of contents
+- [Highlights](#highlights)
+- [Download](#download)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Pools](#pools)
+- [HiveOS](#hiveos)
+- [Main options](#main-options)
+- [Fee](#fee)
+- [Troubleshooting](#troubleshooting)
+- [Support](#support)
+- [License](#license)
+
+## Highlights
+- **Two engines on the card.** The NEB side is the engine of Aria Energy NEB, the Pearl side is the engine of
+  Aria Energy PRL. Both stay loaded on the card, so the card changes side right away.
+- **Ready when the block starts.** AriaPool NEB announces the model of the next block, so the miner is ready when a
+  TESS block starts.
+- **Checked at every start.** Each kernel of both sides is checked against its reference on your card, and every
+  share found on the GPU is checked again on the CPU before it is sent. `--verify` runs the checks alone.
+- **Nothing to install.** The miner only needs the NVIDIA driver.
+- **Stays connected.** When a pool restarts or the network drops, the miner connects again by itself.
+- **Ready for HiveOS.** A HiveOS package (custom miner) comes with every version.
+
+## Download
+| File | Content |
+|---|---|
+| `aria-energy-duo-v<version>-linux-x86_64.tar.gz` | the miner, `neb-datasets.bin`, `run.sh`, README |
+| `aria-energy-duo-<version>.tar.gz` | the HiveOS package (custom miner) |
+
+The files are in the [releases](../../releases) of this repository and on the AriaPool pages.
+
+## Requirements
+- An NVIDIA GeForce RTX 30, 40 or 50 series card, NVIDIA driver 580 or newer.
+- Linux x86-64 with glibc 2.34 or newer: Ubuntu 22.04 and newer, HiveOS.
+- A NEB address (neb1...) and a Pearl address (prl1...).
+
+This first version was validated on RTX 50 series cards, one card per miner. On another card, run
+`./aria-energy-duo --verify` first: it checks every GPU kernel of both sides on your card and says `VERIFY PASSED`.
+
+## Quick start
+```
+tar -xzf aria-energy-duo-v<version>-linux-x86_64.tar.gz
+cd aria-energy-duo-v<version>
+./aria-energy-duo --neb-user YOUR_NEB_ADDRESS --prl-pool pearl.ariabrain.com:3341 --prl-wallet YOUR_PRL_ADDRESS -w rig1
+```
+Or put your two addresses in `run.sh` and start `./run.sh`.
+
+The miner uses every NVIDIA card of the rig. `-d 0,1` picks some of them.
+
+## Pools
+| | NEB side (`--neb-pool`) | Pearl side (`--prl-pool`) |
+|---|---|---|
+| Shared rewards | `neb.ariabrain.com:3370` (default) | `pearl.ariabrain.com:3341` |
+| Solo | `neb.ariabrain.com:3371` | `pearl.ariabrain.com:3344` |
+| Asia | `hk.neb.ariabrain.com`, `sg.neb.ariabrain.com` | `hk.pearl.ariabrain.com`, `sg.pearl.ariabrain.com` |
+| North America | | `us.pearl.ariabrain.com` |
+| Encrypted (TLS) | `stratum+tls://sg.neb.ariabrain.com:443` | `stratum+tls://sg.pearl.ariabrain.com:443` |
+
+The regional entries use the same ports, and the solo port in TLS is 8443. Stats and payouts are on the
+[AriaPool NEB](https://pool.ariabrain.com/neb.html) and [AriaPool Pearl](https://pool.ariabrain.com/prl.html) pages.
+
+Other pools: give the NEB pool with `--neb-pool` (the miner finds its protocol by itself) and the Pearl pool with
+`--prl-pool`. On a NEB pool that does not announce the model of the next block, the start of each NEB block is used
+to prepare the card.
+
+## HiveOS
+In a new flight sheet:
+1. Miner: pick "Custom miner".
+2. Installation URL: `https://dl.ariabrain.com/duo-dl/aria-energy-duo-<version>.tar.gz`, or the link of the same
+   file in the [releases](../../releases). Miner name: `aria-energy-duo`.
+3. Wallet and worker template: your NEB address (neb1...).
+4. Pool URL: the NEB pool, for example `neb.ariabrain.com:3370`.
+5. Extra config arguments: `--prl-pool pearl.ariabrain.com:3341 --prl-wallet YOUR_PRL_ADDRESS`, and any other option.
+
+## Main options
+```
+    --neb-pool <host:port>   NEB pool (default: AriaPool NEB)
+    --neb-user <address>     your NEB address (neb1...), or address.worker
+    --neb-protocol <p>       auto (default), aria or neb-pool
+    --neb-tls                encrypted connection to the NEB pool
+    --neb-blocks <kind>      NEB blocks mined: tess (default) or kepler
+    --prl-pool <host:port>   Pearl pool
+    --prl-tls                encrypted connection to the Pearl pool
+    --prl-wallet <address>   your Pearl address (prl1...)
+-w, --worker <name>          worker name (default: the hostname)
+-d, --devices <list>         GPUs to use, e.g. 0,1 (default: all)
+    --stats-file <f>         write JSON stats every 10 s
+    --quiet-turns            no line per change of side
+    --no-color               uncolored output
+    --verify                 check every GPU kernel of both sides and exit
+-V, --version                print the version and exit
+```
+`--neb-blocks kepler` does the opposite of the default: NEB during the Kepler blocks, Pearl during the TESS blocks.
+`./aria-energy-duo --help` lists every option, with the clocks per side.
+
+## Fee
+1 % on each side: one minute every 100 minutes, on NEB and on Pearl.
+
+## Troubleshooting
+- **"the Pearl pool and your Pearl address are required".** Give both `--prl-pool` and `--prl-wallet`.
+- **No NEB share right after the start.** The first TESS block after a start or a reconnection is used to prepare
+  the card. NEB shares come from the next TESS block.
+- **"GLIBC_2.34 not found".** The system is older than the miner needs: glibc 2.34 or newer (Ubuntu 22.04 and newer).
+- **Another program on the same card.** The NEB side uses the free memory of the card for its tables: keep the card
+  for the miner.
+- **The clock options do nothing.** `--neb-coffset`, `--prl-coffset` and the other clock options go through NVML and
+  need the miner to run as root.
+
+## Support
+- [Aria DevCode Discord](https://discord.gg/7M966hHqfQ)
+- [AriaPool NEB](https://pool.ariabrain.com/neb.html) and [AriaPool Pearl](https://pool.ariabrain.com/prl.html)
+
+## License
+Binaries only. The NEB side is built on the NEB reference software, released under the Apache License 2.0, included
+in [LICENSE](LICENSE).
