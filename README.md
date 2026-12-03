@@ -35,6 +35,8 @@ other by itself. It is developed by the AriaPool team. This repository publishes
   share found on the GPU is checked again on the CPU before it is sent. `--verify` runs the checks alone.
 - **Nothing to install.** The miner only needs the NVIDIA driver.
 - **Stays connected.** When a pool restarts or the network drops, the miner connects again by itself.
+- **Small Pearl shares.** When the Pearl pool asks for them at login, the shares are sent compressed (gzip), a much
+  smaller message. A pool that does not ask for them gets the shares as before.
 - **Ready for HiveOS.** A HiveOS package (custom miner) comes with every version.
 
 ## Download
@@ -98,6 +100,7 @@ In a new flight sheet:
     --prl-pool <host:port>   Pearl pool
     --prl-tls                encrypted connection to the Pearl pool
     --prl-wallet <address>   your Pearl address (prl1...)
+    --prl-pass <password>    password sent to the Pearl pool (default x, or d=<difficulty> on pools that read it)
 -w, --worker <name>          worker name (default: the hostname)
 -d, --devices <list>         GPUs to use, e.g. 0,1 (default: all)
     --stats-file <f>         write JSON stats every 10 s
