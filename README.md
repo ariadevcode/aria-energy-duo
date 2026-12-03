@@ -50,7 +50,7 @@ The files are in the [releases](../../releases) of this repository and on the Ar
 - Linux x86-64 with glibc 2.34 or newer: Ubuntu 22.04 and newer, HiveOS.
 - A NEB address (neb1...) and a Pearl address (prl1...).
 
-This first version was validated on RTX 50 series cards, one card per miner. On another card, run
+This version was validated on RTX 50 series cards, one card per miner. On another card, run
 `./aria-energy-duo --verify` first: it checks every GPU kernel of both sides on your card and says `VERIFY PASSED`.
 
 ## Quick start
@@ -59,7 +59,7 @@ tar -xzf aria-energy-duo-v<version>-linux-x86_64.tar.gz
 cd aria-energy-duo-v<version>
 ./aria-energy-duo --neb-user YOUR_NEB_ADDRESS --prl-pool pearl.ariabrain.com:3341 --prl-wallet YOUR_PRL_ADDRESS -w rig1
 ```
-Or put your two addresses in `run.sh` and start `./run.sh`.
+Or put your two addresses in `run.sh` and start `./run.sh`: it starts the miner again if it stops on an error.
 
 The miner uses every NVIDIA card of the rig. `-d 0,1` picks some of them.
 
