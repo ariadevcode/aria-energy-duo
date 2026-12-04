@@ -5,13 +5,13 @@
   <img src="assets/banner-light.png" alt="Aria Energy Duo, one miner for NEB and Pearl" width="100%">
 </picture>
 
-**One miner for NEB and Pearl on the same NVIDIA cards. RTX 30, 40 and 50 series, Linux and HiveOS.**
+**One miner for NEB and Pearl on the same NVIDIA cards. RTX 30, 40 and 50 series, Linux, HiveOS and Windows.**
 
-[AriaPool NEB](https://pool.ariabrain.com/neb.html) | [AriaPool Pearl](https://pool.ariabrain.com/prl.html) | [Discord](https://discord.gg/7M966hHqfQ) | Linux x86-64 and HiveOS | binaries only
+[AriaPool NEB](https://pool.ariabrain.com/neb.html) | [AriaPool Pearl](https://pool.ariabrain.com/prl.html) | [Discord](https://discord.gg/7M966hHqfQ) | Linux x86-64, HiveOS and Windows | binaries only
 
 NEB alternates two kinds of blocks, TESS and Kepler. Aria Energy Duo mines NEB during the TESS blocks and Pearl (PRL)
 during the Kepler blocks: one program, both pools connected all the time, and the card goes from one side to the
-other by itself. It is developed by the AriaPool team. This repository publishes the Linux and HiveOS builds.
+other by itself. It is developed by the AriaPool team. This repository publishes the Linux, HiveOS and Windows builds.
 
 ## Table of contents
 - [Highlights](#highlights)
@@ -20,6 +20,7 @@ other by itself. It is developed by the AriaPool team. This repository publishes
 - [Quick start](#quick-start)
 - [Pools](#pools)
 - [HiveOS](#hiveos)
+- [Windows](#windows)
 - [Main options](#main-options)
 - [Fee](#fee)
 - [Troubleshooting](#troubleshooting)
@@ -44,12 +45,14 @@ other by itself. It is developed by the AriaPool team. This repository publishes
 |---|---|
 | `aria-energy-duo-v<version>-linux-x86_64.tar.gz` | the miner, `neb-datasets.bin`, `run.sh`, README |
 | `aria-energy-duo-<version>.tar.gz` | the HiveOS package (custom miner) |
+| `aria-energy-duo-v<version>-windows-x86_64.zip` | the miner for Windows, `neb-datasets.bin`, `run.bat`, README (from 1.0.2) |
 
 The files are in the [releases](../../releases) of this repository and on the AriaPool pages.
 
 ## Requirements
 - An NVIDIA GeForce RTX 30, 40 or 50 series card, NVIDIA driver 580 or newer.
-- Linux x86-64 with glibc 2.34 or newer: Ubuntu 22.04 and newer, HiveOS.
+- Linux x86-64 with glibc 2.34 or newer: Ubuntu 22.04 and newer, HiveOS. Or Windows 10 (version 1803 or newer) or
+  Windows 11, 64-bit.
 - A NEB address (neb1...) and a Pearl address (prl1...).
 
 This version was validated on RTX 50 series cards, one card per miner. On another card, run
@@ -90,6 +93,18 @@ In a new flight sheet:
 4. Pool URL: the NEB pool, for example `neb.ariabrain.com:3370`.
 5. Extra config arguments: `--prl-pool pearl.ariabrain.com:3341 --prl-wallet YOUR_PRL_ADDRESS`, and any other option.
 
+## Windows
+1. Unzip `aria-energy-duo-v<version>-windows-x86_64.zip`.
+2. Edit `run.bat` (right click, Edit) and put your NEB address in `NEB_ADDRESS` and your Pearl address in `PRL_ADDRESS`.
+3. Double-click `run.bat`. It starts the miner again if it stops on an error. Ctrl+C or closing the window stops it
+   cleanly.
+
+Or in a command prompt in that folder: `.\aria-energy-duo.exe --neb-user YOUR_NEB_ADDRESS --prl-pool
+pearl.ariabrain.com:3341 --prl-wallet YOUR_PRL_ADDRESS -w rig1`. Nothing else to install: the program carries its
+runtime. Some antivirus programs report every miner as unwanted software: check the SHA-256 of the archive
+(`Get-FileHash -Algorithm SHA256 <file>` in PowerShell) against `SHA256SUMS-windows.txt` of the release before you allow
+it. Windows drivers do not take clock offsets through NVML: set the clocks with an overclocking tool for your card.
+
 ## Main options
 ```
     --neb-pool <host:port>   NEB pool (default: AriaPool NEB)
@@ -123,7 +138,8 @@ In a new flight sheet:
 - **Another program on the same card.** The NEB side uses the free memory of the card for its tables: keep the card
   for the miner.
 - **The clock options do nothing.** `--neb-coffset`, `--prl-coffset` and the other clock options go through NVML and
-  need the miner to run as root.
+  need the miner to run as root. On Windows, the drivers do not take clock offsets through NVML: the miner says so
+  and stops. Leave these options out.
 
 ## Support
 - [Aria DevCode Discord](https://discord.gg/7M966hHqfQ)
