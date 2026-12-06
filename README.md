@@ -11,7 +11,9 @@
 
 NEB alternates two kinds of blocks, TESS and Kepler. Aria Energy Duo mines NEB during the TESS blocks and Pearl (PRL)
 during the Kepler blocks: one program, both pools connected all the time, and the card goes from one side to the
-other by itself. It is developed by the AriaPool team. This repository publishes the Linux, HiveOS and Windows builds.
+other by itself. From block 30420, the upgrade of the NEB network, version 1.1.0 moves to the new NEB rules by itself
+and keeps mining both. It is developed by the AriaPool team. This repository publishes the Linux, HiveOS and Windows
+builds.
 
 ## Table of contents
 - [Highlights](#highlights)
@@ -28,6 +30,8 @@ other by itself. It is developed by the AriaPool team. This repository publishes
 - [License](#license)
 
 ## Highlights
+- **Ready for block 30420.** From 1.1.0 the miner mines the NEB network before and after its upgrade at block 30420
+  and switches to the new rules by itself, without a restart. Every NEB miner needs an update for this block.
 - **Two engines on the card.** The NEB side is the engine of Aria Energy NEB, the Pearl side is the engine of
   Aria Energy PRL. Both stay loaded on the card, so the card changes side right away.
 - **Ready when the block starts.** AriaPool NEB announces the model of the next block, so the miner is ready when a
@@ -111,7 +115,8 @@ it. Windows drivers do not take clock offsets through NVML: set the clocks with 
     --neb-user <address>     your NEB address (neb1...), or address.worker
     --neb-protocol <p>       auto (default), aria or neb-pool
     --neb-tls                encrypted connection to the NEB pool
-    --neb-blocks <kind>      NEB blocks mined: tess (default) or kepler
+    --neb-blocks <kind>      NEB blocks mined: burst (default), tess, kepler or all
+    --neb-part <percent>     burst, from block 30420: the share of each NEB block given to NEB (default 4.3)
     --prl-pool <host:port>   Pearl pool
     --prl-tls                encrypted connection to the Pearl pool
     --prl-wallet <address>   your Pearl address (prl1...)
@@ -124,7 +129,9 @@ it. Windows drivers do not take clock offsets through NVML: set the clocks with 
     --verify                 check every GPU kernel of both sides and exit
 -V, --version                print the version and exit
 ```
-`--neb-blocks kepler` does the opposite of the default: NEB during the Kepler blocks, Pearl during the TESS blocks.
+Until block 30420 the default mines NEB during the TESS blocks and `--neb-blocks kepler` does the opposite (NEB during
+the Kepler blocks, Pearl during the TESS blocks). From block 30420 the default gives NEB a short burst at the start of
+each NEB block and Pearl the rest of the time. `--neb-blocks all` mines NEB only from that block.
 `./aria-energy-duo --help` lists every option, with the clocks per side.
 
 ## Fee
